@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { Cormorant_Garamond } from 'next/font/google'
 import '../globals.css'
-// import { SmoothScrollProvider } from '@/components/SmoothScrollProvider'
+import { SmoothScrollProvider } from '@/components/SmoothScrollProvider'
 import { Header } from '@/components/sections/header'
 import { Footer } from '@/components/sections/footer'
 import { FloatingContact } from '@/components/common/FloatingContact'
 import ClickSpark from '@/components/ClickSpark'
+import CursorUi from '@/components/ui/CursorUi'
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -28,24 +29,18 @@ export default function RootLayout({
       <body className={`${cormorant.variable} antialiased bg-background text-foreground relative flex flex-col min-h-screen`}>
         
         {/* EVERYTHING THAT SCROLLS GOES INSIDE HERE */}
-        {/* <SmoothScrollProvider> */}
+        <SmoothScrollProvider>
           <Header />
           <main className="flex-grow">
             {children}
           </main>
           <Footer />
-        {/* </SmoothScrollProvider> */}
+        </SmoothScrollProvider>
 
         {/* EVERYTHING THAT FLOATS GOES OUTSIDE HERE */}
         <FloatingContact />
-        <ClickSpark
-          sparkColor="#ffffff"
-          sparkSize={10}
-          sparkRadius={15}
-          sparkCount={8}
-          duration={400}
-        />
-        
+        <CursorUi />
+        <ClickSpark />
       </body>
     </html>
   )

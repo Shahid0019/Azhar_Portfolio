@@ -6,6 +6,7 @@ import { About } from '@/components/sections/about';
 // import { Hero } from '@/components/sections/hero';
 import { Hero } from '@/components/sections/hero/Hero';
 import { Services } from '@/components/sections/services';
+import { Clients } from '@/components/sections/clients';
 // import { CinematicReveal } from '@/components/sections/hero/CinematicReveal';
 export const metadata = {
   title: 'Cinematographer | Visual Storyteller',
@@ -20,23 +21,17 @@ export const metadata = {
 
 export default function Home() {
   return (
-      <div className="bg-background text-foreground overflow-x-hidden">
-        {/* <Hero/> */}
-    {/* <CinematicReveal /> */}
-        <About />
-        <Showreel />
-        <Projects />
-        <Services /> 
-        <PhotosSection/>
-        {/* 
-        <Clients />
-        <Equipment /> 
-        <Awards />
-        <BTSGallery />
-        <Testimonials />
-        */}
-        <Contact />
-      </div>
+    <div className="bg-background text-foreground overflow-x-hidden">
+      <Hero />
+      {/* <CinematicReveal /> */}
+      <About />
+      <Showreel />
+      <Projects />
+      {/* <Services />  */}
+      <PhotosSection />
+      {/* <Clients /> */}
+      <Contact />
+    </div>
 
   );
 }
