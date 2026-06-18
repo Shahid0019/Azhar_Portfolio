@@ -14,7 +14,6 @@ export const Hero = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   
   const [images, setImages] = useState<HTMLImageElement[]>([]);
-  // 1. ADD NEW STATE TO TRACK LOAD PROGRESS
   const [imagesLoaded, setImagesLoaded] = useState(0);
 
   // UI Element Refs
@@ -31,13 +30,11 @@ export const Hero = () => {
     for (let i = 1; i <= FRAME_COUNT; i++) {
       const img = new Image();
       
-      // 2. INCREMENT LOADED COUNT AS EACH IMAGE FINISHES
       img.onload = () => {
         loadedCount++;
         setImagesLoaded(loadedCount);
       };
       
-      // Prevent hanging if an image fails to load
       img.onerror = () => {
         loadedCount++;
         setImagesLoaded(loadedCount);
@@ -52,7 +49,6 @@ export const Hero = () => {
 
   // 2. Setup GSAP ScrollTrigger & Canvas
   useLayoutEffect(() => {
-    // 3. PREVENT GSAP FROM RUNNING UNTIL ALL IMAGES ARE READY
     if (images.length === 0 || imagesLoaded !== FRAME_COUNT || !canvasRef.current) return;
 
     let resizeCanvasFn: () => void;
@@ -145,7 +141,6 @@ export const Hero = () => {
         onUpdate: () => renderFrame(frameState.frame),
       });
 
-      // We already guaranteed all images are complete before this effect runs
       renderFrame(0);
       updateUI(0);
       
@@ -155,8 +150,7 @@ export const Hero = () => {
       if (resizeCanvasFn) window.removeEventListener("resize", resizeCanvasFn);
       ctx.revert(); 
     };
-  }, [images, imagesLoaded]); // 4. ADD imagesLoaded TO DEPENDENCY ARRAY
-
+  }, [images, imagesLoaded]); 
 
   return (
     <section ref={sectionRef} className="relative w-full h-screen overflow-hidden bg-background">
@@ -210,10 +204,10 @@ export const Hero = () => {
         </p>
       </div>
 
-      {/* 5. Big Left Text (Fades in later) */}
+      {/* 5. Big Left Text (Fades in later) - FIXED MOBILE VISIBILITY */}
       <div
         ref={bigLeftTextRef}
-        className="pointer-events-none absolute bottom-24 left-6 z-10 hidden max-w-[58%] flex-col gap-5 md:flex md:bottom-28 md:left-12"
+        className="pointer-events-none absolute bottom-24 left-6 z-10 flex max-w-[85%] flex-col gap-4 md:bottom-28 md:left-12 md:max-w-[58%] md:gap-5"
         style={{ opacity: 0, willChange: "opacity, transform" }}
       >
         <span className="inline-flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.3em] text-accent">
@@ -244,7 +238,7 @@ export const Hero = () => {
       </div>
 
       <div className="pointer-events-none absolute right-6 top-20 z-10 flex items-center gap-3 md:right-10 md:top-24">
-        <span className="font-mono text-[10px] uppercase tracking-[0.32em] text-zinc-400">
+        <span className="font-mono text-[10px] uppercase tracking-[0.32em] text-zinc-400 hidden md:inline">
           Camera Ready
         </span>
 
@@ -273,7 +267,7 @@ export const Hero = () => {
 
         <div className="mx-6 flex items-center justify-between pb-4 font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500 md:mx-10">
           <span>REEL 001 / {FRAME_COUNT}</span>
-          <span>CINEMATIC SHOWCASE</span>
+          <span className="hidden md:inline">CINEMATIC SHOWCASE</span>
           <span>Scroll ↓</span>
         </div>
       </div>
