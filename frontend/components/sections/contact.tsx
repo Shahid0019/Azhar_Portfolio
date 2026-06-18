@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { apiClient } from '@/lib/api';
 
+const SOCIAL_LINKS = [
+  { name: 'Instagram', href: 'https://www.instagram.com/azharehmad?igsh=OW1lOXlpa3d6cnk0&utm_source=qr' },
+  { name: 'YouTube', href: 'https://youtube.com/@azharehmed?si=HfxyO5e-YzJT3Lrv' }
+];
+
 export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -27,7 +32,7 @@ export function Contact() {
       setSubmitted(true);
       setTimeout(() => {
         setSubmitted(false);
-        setFormData({ name: '', email: '',number:'', projectType: '', message: '' });
+        setFormData({ name: '', email: '', number:'', projectType: '', message: '' });
       }, 4000);
     } catch (error) {
       console.error('[Frontend] Form submission error:', error);
@@ -49,29 +54,37 @@ export function Contact() {
                 Let&apos;s create <br />
                 <span className="text-foreground/50">something lasting.</span>
               </h2>
-              <p className="text-foreground/70 leading-relaxed font-light text-lg max-w-md mb-12">
+              <p className="text-foreground/70 leading-relaxed font-light text-lg max-w-md mb-6">
                 Whether you have a fully formed brief or just the seed of an idea, 
                 I am currently accepting inquiries for commercial, narrative, and documentary projects.
               </p>
             </div>
 
             <div className="space-y-8 border-t border-foreground/10 pt-8 mt-auto">
-              <div>
-                <p className="text-sm uppercase tracking-widest text-foreground/50 mb-2">Location</p>
-                <p className="text-foreground font-light">Based in Srinagar, Jammu and Kashmir.</p>
-                <p className="text-foreground/70 font-light text-sm mt-1">Available for worldwide travel.</p>
-              </div>
               
+              {/* Added Direct Contact Info */}
               <div>
-                <p className="text-sm uppercase tracking-widest text-foreground/50 mb-4">Direct</p>
+                <p className="text-sm uppercase tracking-widest text-foreground/50 mb-2">Contact</p>
+                <a href="mailto:azharahmad2034@gmail.com" className="block text-foreground hover:text-accent transition-colors font-light">
+                  azharahmad2034@gmail.com
+                </a>
+                <a href="tel:+919797014877" className="block text-foreground hover:text-accent transition-colors font-light mt-1">
+                  +91 9797014877
+                </a>
+              </div>
+
+              <div>
+                <p className="text-sm uppercase tracking-widest text-foreground/50 mb-4">Socials</p>
                 <div className="flex flex-wrap gap-6">
-                  {['Instagram', 'Vimeo', 'YouTube'].map((social) => (
+                  {SOCIAL_LINKS.map((social) => (
                     <a
-                      key={social}
-                      href="#"
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-foreground hover:text-accent transition-colors text-sm font-light relative group"
                     >
-                      {social}
+                      {social.name}
                       <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-accent transition-all duration-300 group-hover:w-full" />
                     </a>
                   ))}
@@ -95,8 +108,9 @@ export function Contact() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-8 animate-in fade-in duration-500">
+                  
+                  {/* Row 1: Name & Email */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Name Input */}
                     <div className="relative group">
                       <input
                         type="text"
@@ -116,7 +130,6 @@ export function Contact() {
                       </label>
                     </div>
 
-                    {/* Email Input */}
                     <div className="relative group">
                       <input
                         type="email"
@@ -136,27 +149,28 @@ export function Contact() {
                       </label>
                     </div>
                   </div>
-                  <div className="relative group">
-                    <input
-                      type="tel"
-                      name="number"
-                      id="number"
-                      value={formData.number}
-                      onChange={handleChange}
-                      required
-                      className="peer w-full bg-transparent border-b border-foreground/20 px-0 py-3 text-foreground placeholder-transparent focus:outline-none focus:border-foreground transition-colors"
-                      placeholder="Phone Number"
-                    />
-                    <label 
-                      htmlFor="number" 
-                      className="absolute left-0 -top-3.5 text-xs text-foreground/50 transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-foreground/50 peer-placeholder-shown:top-3 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-foreground"
-                    >
-                      Phone Number
-                    </label>
-                  </div>
 
-                  <div >
-                    {/* Project Type Select */}
+                  {/* Row 2: Phone Number & Project Type */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="relative group">
+                      <input
+                        type="tel"
+                        name="number"
+                        id="number"
+                        value={formData.number}
+                        onChange={handleChange}
+                        required
+                        className="peer w-full bg-transparent border-b border-foreground/20 px-0 py-3 text-foreground placeholder-transparent focus:outline-none focus:border-foreground transition-colors"
+                        placeholder="Phone Number"
+                      />
+                      <label 
+                        htmlFor="number" 
+                        className="absolute left-0 -top-3.5 text-xs text-foreground/50 transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-foreground/50 peer-placeholder-shown:top-3 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-foreground"
+                      >
+                        Phone Number
+                      </label>
+                    </div>
+
                     <div className="relative">
                       <select
                         name="projectType"
@@ -178,7 +192,7 @@ export function Contact() {
                   </div>
 
                   {/* Message Input */}
-                  <div className="relative group pt-4">
+                  <div className="relative group pt-2">
                     <textarea
                       name="message"
                       id="message"
@@ -201,7 +215,7 @@ export function Contact() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full md:w-auto px-12 py-4 bg-foreground text-background text-sm tracking-widest uppercase hover:bg-foreground/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 group"
+                    className="w-full md:w-auto px-12 py-4 bg-foreground text-background text-sm tracking-widest uppercase hover:bg-foreground/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 group mt-4"
                   >
                     {isSubmitting ? (
                       <>
@@ -215,6 +229,7 @@ export function Contact() {
                       </>
                     )}
                   </button>
+                  
                 </form>
               )}
             </div>
