@@ -8,12 +8,11 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import logo from "@/public/assets/Concept1.png";
 import { BookNowModal } from '../common/BookNowModel';
+import { HomeIcon, ImageIcon, VideoIcon } from 'lucide-react';
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(useGSAP);
 }
-
-import { HomeIcon, ImageIcon,  VideoIcon } from 'lucide-react';
 
 const navLinks = [
   { label: 'Home', href: '/', icon: <HomeIcon size={16} className="text-foreground/60" /> },
@@ -32,15 +31,15 @@ const DesktopNav = ({ pathname, onBookNow }: { pathname: string, onBookNow: () =
           pathname === link.href ? 'text-foreground font-medium' : 'text-foreground/60 hover:text-foreground'
         }`}
       >
-     <div className="flex items-center gap-2">
-        {link.icon}
-        {link.label}
-     </div>
+        <div className="flex items-center gap-2">
+          {link.icon}
+          {link.label}
+        </div>
         <span className={`absolute -bottom-2 left-0 h-[1px] bg-foreground transition-all duration-300 ${pathname === link.href ? 'w-full' : 'w-0 group-hover:w-full'}`} />
       </Link>
     ))}
     <div className="border border-foreground/10 flex flex-col gap-6">
-      <button onClick={onBookNow} className="w-fit cursor-pointer text-center px-2 py-1.5 text-foreground text-sm tracking-widest  ">
+      <button onClick={onBookNow} className="w-fit cursor-pointer text-center px-2 py-1.5 text-foreground text-sm tracking-widest">
         Book a Shoot
       </button> 
     </div>
@@ -55,9 +54,9 @@ const MobileNav = ({ isOpen, onClose, tl, onBookNow }: { isOpen: boolean, onClos
     tl.current = gsap.timeline({ paused: true })
       .fromTo(mobileMenuRef.current, 
         { clipPath: 'inset(0% 0% 100% 0%)', display: 'none' },
-        { clipPath: 'inset(0% 0% 0% 0%)', display: 'flex', duration: 0.8, ease: 'power4.inOut' }
+        { clipPath: 'inset(0% 0% 0% 0%)', display: 'flex', duration: 0.5, ease: 'power4.inOut' }
       )
-      .fromTo('.mobile-link', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.6 }, "-=0.4")
+      .fromTo('.mobile-link', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.4 }, "-=0.4")
       .fromTo('.mobile-footer', { opacity: 0 }, { opacity: 1, duration: 0.5 }, "-=0.2");
   }, { scope: mobileMenuRef });
 
@@ -66,7 +65,7 @@ const MobileNav = ({ isOpen, onClose, tl, onBookNow }: { isOpen: boolean, onClos
   }, [isOpen]);
 
   return (
-    <div ref={mobileMenuRef} className="fixed inset-0 z-30 bg-background flex flex-col justify-center px-8" style={{ clipPath: 'inset(0% 0% 100% 0%)', display: 'none' }}>
+    <div ref={mobileMenuRef} className="fixed inset-0 z-40 bg-background flex flex-col  px-8" style={{ clipPath: 'inset(0% 0% 100% 0%)', display: 'none' }}>
       <nav className="flex flex-col gap-6 items-start mt-12">
         {navLinks.map((link, i) => (
           <div key={link.href} className="overflow-hidden">
@@ -81,7 +80,17 @@ const MobileNav = ({ isOpen, onClose, tl, onBookNow }: { isOpen: boolean, onClos
         ))}
       </nav>
       <div className="mobile-footer absolute bottom-12 left-8 right-8 border-t border-foreground/10 pt-8 flex flex-col gap-6">
-        <button onClick={() => { onClose(); onBookNow(); }} className="w-full text-center py-4 bg-foreground text-background text-xs tracking-widest uppercase font-medium">Book a Shoot</button>
+        <button 
+          onClick={() => { 
+            onClose(); // Triggers the reverse GSAP timeline immediately
+            setTimeout(() => {
+              onBookNow(); // Opens the modal after the nav has finished closing
+            }, 500); 
+          }} 
+          className="w-full cursor text-center py-4 bg-foreground text-background text-xs tracking-widest uppercase font-medium"
+        >
+          Book a Shoot
+        </button>
       </div>
     </div>
   );
@@ -91,7 +100,7 @@ const MobileNav = ({ isOpen, onClose, tl, onBookNow }: { isOpen: boolean, onClos
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isBookModalOpen, setIsBookModalOpen] = useState(false); // New state for the modal
+  const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
@@ -109,7 +118,7 @@ export function Header() {
 
   return (
     <>
-      <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 will-change-transform md:w-5xl mx-auto md:rounded-b-2xl  mb-8 ${isScrolled ? 'bg-background/40 backdrop-blur-[2px] border-b border-foreground/10 py-2' : 'bg-transparent py-2'}`}>
+      <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 will-change-transform md:w-5xl mx-auto md:rounded-b-2xl mb-8 ${isScrolled ? 'bg-background/40 backdrop-blur-[2px] border-b border-foreground/10 py-2' : 'bg-transparent py-2'}`}>
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <Link href="/" className="relative z-[60]"><Image src={logo} alt="Logo" width={40} height={40} priority /></Link>
           

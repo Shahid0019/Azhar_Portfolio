@@ -140,7 +140,7 @@ export function PhotosSection() {
             </p>
             
             {/* Minimalist Navigation Button */}
-            <Link href="/photos" className="reveal-text group flex items-center gap-3 text-sm tracking-widest uppercase font-medium text-foreground hover:text-foreground/70 transition-colors">
+            <Link href="/gallery" className="reveal-text group flex items-center gap-3 text-sm tracking-widest uppercase font-medium text-foreground hover:text-foreground/70 transition-colors">
               <span className="relative overflow-hidden pb-1">
                 View Full Journal
                 <span className="absolute bottom-0 left-0 w-full h-[1px] bg-foreground transform origin-left transition-transform duration-300 group-hover:scale-x-0" />
