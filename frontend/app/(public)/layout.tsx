@@ -7,6 +7,7 @@ import { Footer } from '@/components/sections/footer'
 import { FloatingContact } from '@/components/common/FloatingContact'
 import ClickSpark from '@/components/ClickSpark'
 import CursorUi from '@/components/ui/CursorUi'
+import ScrollToTop from '@/components/ui/Scrolltop'
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -30,6 +31,7 @@ export default function RootLayout({
         
         {/* EVERYTHING THAT SCROLLS GOES INSIDE HERE */}
         <SmoothScrollProvider>
+          <ScrollToTop />
           <Header />
           <main className="flex-grow">
             {children}
@@ -40,7 +42,6 @@ export default function RootLayout({
         {/* EVERYTHING THAT FLOATS GOES OUTSIDE HERE */}
         <FloatingContact />
         <CursorUi />
-        <ClickSpark />
       </body>
     </html>
   )

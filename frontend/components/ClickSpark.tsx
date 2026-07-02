@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useEffect, useCallback } from 'react';
@@ -22,7 +21,7 @@ interface Spark {
 }
 
 const ClickSpark: React.FC<ClickSparkProps> = ({
-  sparkColor = '#fff',
+  sparkColor = '#facc15', // Default changed to yellow so it's visible on white backgrounds!
   sparkSize = 10,
   sparkRadius = 15,
   sparkCount = 8,
@@ -33,8 +32,8 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sparksRef = useRef<Spark[]>([]);
-  const startTimeRef = useRef<number | null>(null);
 
+  // 1. Canvas Resizing & High-DPI Support
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -46,9 +45,16 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
 
     const resizeCanvas = () => {
       const { width, height } = parent.getBoundingClientRect();
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+      const dpr = window.devicePixelRatio || 1; // High-DPI support
+      
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.scale(dpr, dpr);
       }
     };
 
@@ -84,6 +90,7 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
     [easing]
   );
 
+  // 2. The Animation Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -92,14 +99,15 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
 
     let animationId: number;
 
-    const draw = (timestamp: number) => {
-      if (!startTimeRef.current) {
-        startTimeRef.current = timestamp;
-      }
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    const draw = () => {
+      // Use performance.now() to match the click event's timestamp perfectly
+      const now = performance.now();
+      
+      // Clear the canvas. We use physical width/height because ctx is scaled
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       sparksRef.current = sparksRef.current.filter((spark: Spark) => {
-        const elapsed = timestamp - spark.startTime;
+        const elapsed = now - spark.startTime;
         if (elapsed >= duration) {
           return false;
         }
@@ -117,6 +125,8 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
 
         ctx.strokeStyle = sparkColor;
         ctx.lineWidth = 2;
+        ctx.lineCap = "round"; // Smoothes out the edges of the sparks
+        
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -135,6 +145,7 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
     };
   }, [sparkColor, sparkSize, sparkRadius, sparkCount, duration, easeFunc, extraScale]);
 
+  // 3. The Click Handler
   const handleClick = (e: React.MouseEvent<HTMLDivElement>): void => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -154,7 +165,8 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full" onClick={handleClick}>
+    // Added cursor-pointer so the element visually indicates interactivity
+    <div className="relative w-full h-full cursor-pointer" onClick={handleClick}>
       <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-30" />
       {children}
     </div>

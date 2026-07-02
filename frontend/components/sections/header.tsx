@@ -40,7 +40,7 @@ const DesktopNav = ({ pathname, onBookNow }: { pathname: string, onBookNow: () =
       </Link>
     ))}
     <div className="border border-foreground/10 flex flex-col gap-6">
-      <button onClick={onBookNow} className="w-fit text-center p-3 text-foreground text-xs tracking-widest uppercase font-medium">
+      <button onClick={onBookNow} className="w-fit cursor-pointer text-center px-2 py-1.5 text-foreground text-sm tracking-widest  ">
         Book a Shoot
       </button> 
     </div>
@@ -104,14 +104,14 @@ export function Header() {
   }, []);
 
   useGSAP(() => {
-    gsap.fromTo(headerRef.current, { y: -100, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: 'power3.out', force3D: true });
+    gsap.fromTo(headerRef.current, { y: -100, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power2.out', force3D: true });
   }, { scope: headerRef });
 
   return (
     <>
-      <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 will-change-transform h-[50px] mb-8 ${isScrolled ? 'bg-background/80 backdrop-blur-md border-b border-foreground/10 py-2' : 'bg-transparent py-2'}`}>
+      <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 will-change-transform md:w-5xl mx-auto md:rounded-b-2xl  mb-8 ${isScrolled ? 'bg-background/40 backdrop-blur-[2px] border-b border-foreground/10 py-2' : 'bg-transparent py-2'}`}>
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <Link href="/" className="relative z-[60]"><Image src={logo} alt="Logo" width={60} height={60} priority /></Link>
+          <Link href="/" className="relative z-[60]"><Image src={logo} alt="Logo" width={40} height={40} priority /></Link>
           
           <DesktopNav pathname={pathname} onBookNow={() => setIsBookModalOpen(true)} />
 
