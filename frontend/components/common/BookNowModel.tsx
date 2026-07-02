@@ -59,10 +59,10 @@ export function BookNowModal({ isOpen, onClose }: ModalProps) {
   };
 
   return (
-    <div ref={overlayRef} className="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-background/80 backdrop-blur-md" onClick={onClose}>
+    <div ref={overlayRef} className="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-background/80 backdrop-blur-md" onClick={onClose}>
       <div 
         ref={modalRef}
-        className="w-full max-w-xl max-h-[90vh] bg-background border border-foreground/10 shadow-2xl relative flex flex-col rounded-sm"
+        className="w-full max-w-xl max-h-fit bg-background border border-foreground/10 shadow-2xl relative flex flex-col rounded-sm"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Close Button */}
@@ -89,26 +89,27 @@ export function BookNowModal({ isOpen, onClose }: ModalProps) {
                 className="w-full bg-transparent border-b border-foreground/20 py-3 text-foreground focus:outline-none focus:border-foreground" 
               />
               
-              <input 
-                name="email" 
-                type="email" 
-                value={formData.email}
-                onChange={handleChange} 
-                required 
-                placeholder="Email" 
-                className="w-full bg-transparent border-b border-foreground/20 py-3 text-foreground focus:outline-none focus:border-foreground" 
-              />
+              <div className="flex items-center space-x-8">
+                <input 
+                  name="email" 
+                  type="email" 
+                  value={formData.email}
+                  onChange={handleChange} 
+                  required 
+                  placeholder="Email" 
+                  className="w-1/2 bg-transparent border-b border-foreground/20 py-3 text-foreground focus:outline-none focus:border-foreground" 
+                />
 
-              <input 
-                name="number" 
-                type="tel" 
-                value={formData.number}
-                onChange={handleChange} 
-                required 
-                placeholder="Phone Number" 
-                className="w-full bg-transparent border-b border-foreground/20 py-3 text-foreground focus:outline-none focus:border-foreground" 
-              />
-              
+                <input 
+                  name="number" 
+                  type="tel" 
+                  value={formData.number}
+                  onChange={handleChange} 
+                  required 
+                  placeholder="Phone Number" 
+                  className="w-1/2 bg-transparent border-b border-foreground/20 py-3 text-foreground focus:outline-none focus:border-foreground" 
+                />
+              </div>
               <select 
                 name="projectType" 
                 value={formData.projectType}

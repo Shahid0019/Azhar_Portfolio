@@ -1,4 +1,4 @@
-export const FRAME_COUNT =425;
+export const FRAME_COUNT =418;
 
 export const framePath = (n: number) =>
   `/frames/frame_${String(n).padStart(5, "0")}.jpg`;

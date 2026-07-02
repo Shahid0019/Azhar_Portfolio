@@ -19,11 +19,13 @@ export function FloatingContact() {
   }, []);
 
   return (
-    <div ref={menuRef} className="fixed bottom-6 right-6 z-[100] flex flex-col items-end">
+    // REMOVED: flex, flex-col, items-end. The container now only hugs the button.
+    <div ref={menuRef} className="fixed bottom-6 right-6 z-20">
       
       {/* The Popup Modal */}
       <div 
-        className={`mb-4 w-64 bg-zinc-950/85 backdrop-blur-2xl border border-zinc-800/60 rounded-3xl p-5 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.7)] origin-bottom-right transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        // ADDED: absolute, bottom-full, right-0, mb-4. This positions it exactly above the button without stretching the parent.
+        className={`absolute bottom-full right-0 mb-4 w-64 bg-zinc-950/85 backdrop-blur-2xl border border-zinc-800/60 rounded-3xl p-5 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.7)] origin-bottom-right transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isOpen 
             ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' 
             : 'opacity-0 scale-90 translate-y-8 pointer-events-none'
@@ -44,6 +46,7 @@ export function FloatingContact() {
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-800/40 text-zinc-400 hover:text-zinc-100 transition-all duration-300 group outline-none focus:ring-2 focus:ring-zinc-600"
               onClick={() => setIsOpen(false)}
+              tabIndex={isOpen ? 0 : -1} // Prevents keyboard users from tabbing into invisible links
             >
               <div className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-800/50 group-hover:bg-emerald-500/10 group-hover:text-emerald-400 transition-colors duration-300">
                 <svg className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -61,6 +64,7 @@ export function FloatingContact() {
               href="tel:+919797014877"
               className="flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-800/40 text-zinc-400 hover:text-zinc-100 transition-all duration-300 group outline-none focus:ring-2 focus:ring-zinc-600"
               onClick={() => setIsOpen(false)}
+              tabIndex={isOpen ? 0 : -1}
             >
               <div className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-800/50 group-hover:bg-blue-500/10 group-hover:text-blue-400 transition-colors duration-300">
                 <svg className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -77,6 +81,7 @@ export function FloatingContact() {
               href="mailto:azharadmad2034@gmail.com"
               className="flex items-center gap-3 p-3 rounded-2xl hover:bg-zinc-800/40 text-zinc-400 hover:text-zinc-100 transition-all duration-300 group outline-none focus:ring-2 focus:ring-zinc-600"
               onClick={() => setIsOpen(false)}
+              tabIndex={isOpen ? 0 : -1}
             >
               <div className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-800/50 group-hover:bg-rose-500/10 group-hover:text-rose-400 transition-colors duration-300">
                 <svg className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -93,7 +98,7 @@ export function FloatingContact() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center w-14 h-14 bg-zinc-100 text-zinc-950 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.3)] hover:scale-105 hover:bg-white active:scale-95 transition-all duration-300 outline-none focus:ring-4 focus:ring-zinc-100/30"
+        className="relative flex items-center justify-center w-14 h-14 bg-zinc-100 text-zinc-950 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.3)] hover:scale-105 hover:bg-white active:scale-95 transition-all duration-300 outline-none focus:ring-4 focus:ring-zinc-100/30"
         aria-expanded={isOpen}
         aria-label="Toggle Contact Menu"
       >

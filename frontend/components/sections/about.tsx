@@ -56,12 +56,23 @@ export function About() {
   }, { scope: sectionRef });
 
   return (
-    <section ref={sectionRef} className="mt-16 md:py-24 py-16 px-6 bg-background relative overflow-hidden">
-      <div className="max-w-7xl mx-auto">
+    <section ref={sectionRef} className="md:py-24 py-16 px-6 bg-background relative overflow-hidden"
+  
+    >
+      <div className="absolute inset-0 bg-black/50 "> 
+      <div    style={{
+      backgroundImage: `url(${img.src})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      backgroundAttachment: 'fixed'
+    }} className='md:hidden block'></div>
+      </div>
+      <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
 
           {/* Portrait Column */}
-          <div className="lg:col-span-5 w-full">
+          <div className="lg:col-span-5 w-full hidden lg:block">
             <div ref={portraitRef} className="relative w-full aspect-[4/5] rounded-sm overflow-hidden">
               <Image src={img} alt="Azhar Ahmad Shuroo" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
             </div>

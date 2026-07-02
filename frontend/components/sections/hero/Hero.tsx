@@ -6,15 +6,18 @@ import ScrollTrigger from "gsap/ScrollTrigger";
 import { EyebrowBadge } from "./ui-utils/EyebrowBadge";
 import { HudFrame } from "./ui-utils/HudFrame";
 import { DIALOGUES, FRAME_COUNT, HERO_TEXT_FADE_END, framePath } from "./lib/hero";
+import { useLoading } from "@/context/LoadingContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const Hero = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  
-  const [images, setImages] = useState<HTMLImageElement[]>([]);
-  const [imagesLoaded, setImagesLoaded] = useState(0);
+  const imagesRef = useRef<HTMLImageElement[]>([]);
+
+  // Consume Global State
+  const { isLoading, setIsLoading, setLoadProgress } = useLoading();
+  const [allFramesReady, setAllFramesReady] = useState(false);
 
   // UI Element Refs
   const heroTextRef = useRef<HTMLDivElement | null>(null);
@@ -22,53 +25,62 @@ export const Hero = () => {
   const progressFillRef = useRef<HTMLDivElement | null>(null);
   const powerReadoutRef = useRef<HTMLSpanElement | null>(null);
 
-  // 1. Load Images
+  // 1. Load images and update Global Context
   useEffect(() => {
+    let cancelled = false;
     let loadedCount = 0;
-    const frameImages: HTMLImageElement[] = [];
+    const frameImages: HTMLImageElement[] = new Array(FRAME_COUNT);
 
-    for (let i = 1; i <= FRAME_COUNT; i++) {
+    // Reset loader if component remounts
+    setIsLoading(true);
+    setLoadProgress(0);
+
+    for (let i = 0; i < FRAME_COUNT; i++) {
       const img = new Image();
-      
-      img.onload = () => {
+      img.decoding = "async";
+
+      img.onload = img.onerror = () => {
+        if (cancelled) return;
         loadedCount++;
-        setImagesLoaded(loadedCount);
-      };
-      
-      img.onerror = () => {
-        loadedCount++;
-        setImagesLoaded(loadedCount);
+
+        // Update global progress
+        const currentProgress = Math.round((loadedCount / FRAME_COUNT) * 100);
+        setLoadProgress(currentProgress);
+
+        if (loadedCount === FRAME_COUNT) {
+          setAllFramesReady(true);
+          // Small delay so user sees 100% before fading out
+          setTimeout(() => {
+            if (!cancelled) setIsLoading(false);
+          }, 400); 
+        }
       };
 
-      img.src = framePath(i); 
-      img.decode().catch(() => {});
-      frameImages.push(img);
+      img.src = framePath(i + 1);
+      frameImages[i] = img;
     }
-    setImages(frameImages);
-  }, []);
 
-  // 2. Setup GSAP ScrollTrigger & Canvas
+    imagesRef.current = frameImages;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [setIsLoading, setLoadProgress]);
+
+  // 2. Initialize GSAP once global loader says we are done
   useLayoutEffect(() => {
-    if (images.length === 0 || imagesLoaded !== FRAME_COUNT || !canvasRef.current) return;
+    // Wait until frames are ready AND the global loading screen is done
+    if (!allFramesReady || isLoading || !canvasRef.current) return;
 
-    let resizeCanvasFn: () => void;
+    const images = imagesRef.current;
+    let resizeTimeout: number;
+    let cleanupResize: (() => void) | undefined;
 
     const ctx = gsap.context(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const context = canvas.getContext("2d");
       if (!context) return;
-
-      resizeCanvasFn = () => {
-        const scale = window.devicePixelRatio || 1;
-        canvas.width = window.innerWidth * scale;
-        canvas.height = window.innerHeight * scale;
-        canvas.style.width = window.innerWidth + "px";
-        canvas.style.height = window.innerHeight + "px";
-        context.scale(scale, scale);
-        
-        renderFrame(frameState.frame);
-      };
 
       const frameState = { frame: 0 };
 
@@ -103,6 +115,21 @@ export const Hero = () => {
         context.drawImage(img, drawX, drawY, drawW, drawH);
       };
 
+      const resizeCanvas = () => {
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * scale;
+        canvas.height = window.innerHeight * scale;
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+        context.scale(scale, scale);
+        renderFrame(frameState.frame);
+      };
+
+      const debouncedResize = () => {
+        window.clearTimeout(resizeTimeout);
+        resizeTimeout = window.setTimeout(resizeCanvas, 100);
+      };
+
       const updateUI = (progress: number) => {
         if (heroTextRef.current) {
           const opacity = Math.max(0, 1 - progress / HERO_TEXT_FADE_END);
@@ -123,8 +150,8 @@ export const Hero = () => {
         }
       };
 
-      window.addEventListener("resize", resizeCanvasFn);
-      resizeCanvasFn();
+      window.addEventListener("resize", debouncedResize);
+      resizeCanvas();
 
       gsap.to(frameState, {
         frame: FRAME_COUNT - 1,
@@ -143,14 +170,16 @@ export const Hero = () => {
 
       renderFrame(0);
       updateUI(0);
-      
+
+      cleanupResize = () => window.removeEventListener("resize", debouncedResize);
     }, sectionRef);
 
     return () => {
-      if (resizeCanvasFn) window.removeEventListener("resize", resizeCanvasFn);
-      ctx.revert(); 
+      window.clearTimeout(resizeTimeout);
+      cleanupResize?.();
+      ctx.revert();
     };
-  }, [images, imagesLoaded]); 
+  }, [allFramesReady, isLoading]); // Re-trigger effect when loading finishes
 
   return (
     <section ref={sectionRef} className="relative w-full h-screen overflow-hidden bg-background">
@@ -184,7 +213,7 @@ export const Hero = () => {
         <HudFrame corner="br" size={26} />
       </div>
 
-      {/* 4. Center Hero Text (Fades out early) */}
+      {/* 4. Center Hero Text */}
       <div
         ref={heroTextRef}
         className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-5 px-6 pb-24 md:px-12 md:pb-28"
@@ -204,7 +233,7 @@ export const Hero = () => {
         </p>
       </div>
 
-      {/* 5. Big Left Text (Fades in later) - FIXED MOBILE VISIBILITY */}
+      {/* 5. Big Left Text */}
       <div
         ref={bigLeftTextRef}
         className="pointer-events-none absolute bottom-24 left-6 z-10 flex max-w-[85%] flex-col gap-4 md:bottom-28 md:left-12 md:max-w-[58%] md:gap-5"
@@ -271,7 +300,6 @@ export const Hero = () => {
           <span>Scroll ↓</span>
         </div>
       </div>
-
     </section>
   );
 };
