@@ -59,16 +59,16 @@ export function About() {
     <section ref={sectionRef} className="md:py-24 py-16 px-6 bg-background relative overflow-hidden"
   
     >
-      <div className="absolute inset-0 bg-black/50 "> 
-      <div    style={{
+      <div style={{
       backgroundImage: `url(${img.src})`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
       backgroundAttachment: 'fixed'
-    }} className='md:hidden block'></div>
+    }} className='absolute inset-0 md:hidden block'></div>
+      <div className="absolute inset-0 bg-black/50 z-10 backdrop-blur-[2px]"> 
       </div>
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="max-w-7xl mx-auto relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
 
           {/* Portrait Column */}
