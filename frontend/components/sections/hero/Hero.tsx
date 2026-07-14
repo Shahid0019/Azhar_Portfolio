@@ -17,7 +17,7 @@ export const Hero = () => {
 
   // Consume Global State
   const { isLoading, setIsLoading, setLoadProgress } = useLoading();
-  const [allFramesReady, setAllFramesReady] = useState(false);
+  const [initialFramesReady, setInitialFramesReady] = useState(false);
 
   // UI Element Refs
   const heroTextRef = useRef<HTMLDivElement | null>(null);
@@ -28,8 +28,12 @@ export const Hero = () => {
   // 1. Load images and update Global Context
   useEffect(() => {
     let cancelled = false;
-    let loadedCount = 0;
+    let initialLoadedCount = 0;
     const frameImages: HTMLImageElement[] = new Array(FRAME_COUNT);
+
+    // How many frames MUST load before we drop the loading screen?
+    // 15 is usually enough to cover the initial screen and first scroll movement.
+    const THRESHOLD = Math.min(15, FRAME_COUNT);
 
     // Reset loader if component remounts
     setIsLoading(true);
@@ -39,20 +43,28 @@ export const Hero = () => {
       const img = new Image();
       img.decoding = "async";
 
+      // Force the browser to prioritize the critical first batch
+      if (i < THRESHOLD) {
+        // @ts-ignore - fetchPriority is valid in modern browsers
+        img.fetchPriority = "high";
+      }
+
       img.onload = img.onerror = () => {
         if (cancelled) return;
-        loadedCount++;
 
-        // Update global progress
-        const currentProgress = Math.round((loadedCount / FRAME_COUNT) * 100);
-        setLoadProgress(currentProgress);
+        // We only base the loading screen's progress on our THRESHOLD batch
+        if (i < THRESHOLD) {
+          initialLoadedCount++;
+          const currentProgress = Math.round((initialLoadedCount / THRESHOLD) * 100);
+          setLoadProgress(currentProgress);
 
-        if (loadedCount === FRAME_COUNT) {
-          setAllFramesReady(true);
-          // Small delay so user sees 100% before fading out
-          setTimeout(() => {
-            if (!cancelled) setIsLoading(false);
-          }, 400); 
+          if (initialLoadedCount === THRESHOLD) {
+            setInitialFramesReady(true);
+            // Small delay so user sees 100% before fading out
+            setTimeout(() => {
+              if (!cancelled) setIsLoading(false);
+            }, 400); 
+          }
         }
       };
 
@@ -67,10 +79,10 @@ export const Hero = () => {
     };
   }, [setIsLoading, setLoadProgress]);
 
-  // 2. Initialize GSAP once global loader says we are done
+  // 2. Initialize GSAP once the initial batch of frames is ready
   useLayoutEffect(() => {
-    // Wait until frames are ready AND the global loading screen is done
-    if (!allFramesReady || isLoading || !canvasRef.current) return;
+    // Wait until our threshold is met AND the global loading screen is done
+    if (!initialFramesReady || isLoading || !canvasRef.current) return;
 
     const images = imagesRef.current;
     let resizeTimeout: number;
@@ -86,6 +98,7 @@ export const Hero = () => {
 
       const renderFrame = (index: number) => {
         const img = images[Math.round(index)];
+        // If the user scrolls faster than the background download, safely skip rendering
         if (!img?.complete || img.naturalWidth === 0) return;
 
         const cw = window.innerWidth;
@@ -179,7 +192,7 @@ export const Hero = () => {
       cleanupResize?.();
       ctx.revert();
     };
-  }, [allFramesReady, isLoading]); // Re-trigger effect when loading finishes
+  }, [initialFramesReady, isLoading]);
 
   return (
     <section ref={sectionRef} className="relative w-full h-screen overflow-hidden bg-background">

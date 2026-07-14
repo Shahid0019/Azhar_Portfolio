@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLoading } from "@/context/LoadingContext";
 
 // Duration of the final "fly through the lens" zoom + fade.
-const TRANSITION_MS = 50;
+const TRANSITION_MS = 450;
 const BLADE_COUNT = 10;
 
 export const GlobalLoader = () => {

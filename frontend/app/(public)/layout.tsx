@@ -4,11 +4,13 @@ import '../globals.css'
 import { SmoothScrollProvider } from '@/components/SmoothScrollProvider'
 import { Header } from '@/components/sections/header'
 import { Footer } from '@/components/sections/footer'
-import { FloatingContact } from '@/components/common/FloatingContact'
-import ClickSpark from '@/components/ClickSpark'
 import CursorUi from '@/components/ui/CursorUi'
-import ScrollToTop from '@/components/ui/Scrolltop'
+import { FloatingContact } from '@/components/common/FloatingContact'
 
+import ScrollToTop from '@/components/ui/Scrolltop'
+// Global Loading Context
+import { LoadingProvider } from '@/context/LoadingContext'
+import { GlobalLoader } from '@/components/GlobalLoader'
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600', '700'],
@@ -32,16 +34,20 @@ export default function RootLayout({
         {/* EVERYTHING THAT SCROLLS GOES INSIDE HERE */}
         <SmoothScrollProvider>
           <ScrollToTop />
+          <LoadingProvider>
+            <GlobalLoader />
           <Header />
           <main className="flex-grow">
             {children}
           </main>
           <Footer />
+          </LoadingProvider>
         </SmoothScrollProvider>
 
         {/* EVERYTHING THAT FLOATS GOES OUTSIDE HERE */}
         <FloatingContact />
         <CursorUi />
+        <FloatingContact/>
       </body>
     </html>
   )
