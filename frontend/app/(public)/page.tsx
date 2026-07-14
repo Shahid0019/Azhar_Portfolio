@@ -3,13 +3,12 @@ import { Showreel } from '@/components/sections/showreel';
 import { Contact } from '@/components/sections/contact';
 import { PhotosSection } from '@/components/common/photo-section';
 import { About } from '@/components/sections/about';
-// import { Hero } from '@/components/sections/hero';
 import { Hero } from '@/components/sections/hero/Hero';
 import { Services } from '@/components/sections/services';
 import { Clients } from '@/components/sections/clients';
 // import { CinematicReveal } from '@/components/sections/hero/CinematicReveal';
 export const metadata = {
-  title: 'Cinematographer | Visual Storyteller',
+  title: 'Azhar Ahmad | Visual Storyteller',
   description:
     'Premium cinematography services for commercials, music videos, films, and brand content. Crafting emotional visual narratives.',
   openGraph: {
@@ -24,8 +23,8 @@ export default function Home() {
     <div className="bg-background text-foreground overflow-x-hidden">
       <Hero />
       {/* <CinematicReveal /> */}
-      <About />
       <Showreel />
+      <About />
       <Projects />
       {/* <Services />  */}
       <PhotosSection />
