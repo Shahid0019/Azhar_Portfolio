@@ -164,11 +164,11 @@ export function Sidebar({ isAdmin = false }: SidebarProps) {
         <div className="px-6 py-6 border-b border-[#1a1a1a]">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#e8a020] to-[#d4860f] flex items-center justify-center">
-              <span className="text-white font-bold text-sm">C</span>
+              <span className="text-white font-bold text-sm">A</span>
             </div>
             <div>
               <h1 className="text-sm font-bold text-[#f0f0ee] tracking-tight">
-                {isAdmin ? 'Admin' : 'Cinema'}
+                {isAdmin ? 'Azhar Ahmad' : 'Cinema'}
               </h1>
               {!isAdmin && <p className="text-xs text-[#666]">Visuals</p>}
             </div>
@@ -202,7 +202,7 @@ export function Sidebar({ isAdmin = false }: SidebarProps) {
         {/* Footer */}
         <div className="px-3 py-6 border-t border-[#1a1a1a]">
           <div className="text-xs text-[#666] text-center">
-            <p>© 2024 Obsidian Visuals</p>
+            <p>© Azhar Ahmad</p>
           </div>
         </div>
       </aside>

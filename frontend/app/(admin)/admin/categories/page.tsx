@@ -110,9 +110,9 @@ export default function CategoriesPage() {
 
   return (
     <AdminLayoutWrapperNew>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0a0a0a]">
         {/* Header */}
-        <div className="border-b border-border bg-secondary/30 backdrop-blur sticky top-0 z-40">
+        <div className="border-b border-border bg-secondary/30 backdrop-blur sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex justify-between items-center">
               <div>
