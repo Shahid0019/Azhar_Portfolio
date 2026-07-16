@@ -1,4 +1,3 @@
-// components/GlobalLoader.tsx
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { useLoading } from "@/context/LoadingContext";
@@ -100,14 +99,11 @@ function ApertureIris({ openness }: { openness: number }) {
               <div
                 className="absolute bg-[#0a0a0a] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                  // The blade is a wide plane covering exactly the top half of its rotated sector
                   left: "-50%",
                   right: "-50%",
                   bottom: "50%",
                   height: "100%",
-                  // Translating it up by 48% of its height pushes the edge almost exactly to the rim
                   transform: `translateY(-${openness * 48}%)`,
-                  // Mechanical styling: highlights the overlapping pinwheel edges and casts a shadow into the lens
                   borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
                   boxShadow: "0 6px 15px rgba(0, 0, 0, 0.9)",
                 }}
