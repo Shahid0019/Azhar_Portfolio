@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 
 // Duration of the final "fly through the lens" zoom + fade.
@@ -7,15 +8,26 @@ const TRANSITION_MS = 450;
 const BLADE_COUNT = 10;
 
 export const GlobalLoader = () => {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   const { isLoading, loadProgress } = useLoading();
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [mounted, setMounted] = useState(true);
+  const [mounted, setMounted] = useState(isHome);
   const [zooming, setZooming] = useState(false);
 
   useEffect(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
+    }
+
+    // Only the home page drives isLoading (via Hero's frame preloader) — on every
+    // other route it would otherwise sit stuck at its default `true` forever.
+    if (!isHome) {
+      setMounted(false);
+      document.body.style.overflow = "";
+      return;
     }
 
     if (isLoading) {
@@ -34,9 +46,9 @@ export const GlobalLoader = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       document.body.style.overflow = "";
     };
-  }, [isLoading]);
+  }, [isLoading, isHome]);
 
-  if (!mounted) return null;
+  if (!mounted || !isHome) return null;
 
   const progress = Math.min(100, Math.max(0, loadProgress));
   const openness = progress / 100; // 0 = closed, 1 = fully open
