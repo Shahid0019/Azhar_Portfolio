@@ -47,7 +47,6 @@ export default function RootLayout({
         {/* EVERYTHING THAT FLOATS GOES OUTSIDE HERE */}
         <FloatingContact />
         <CursorUi />
-        <FloatingContact/>
       </body>
     </html>
   )

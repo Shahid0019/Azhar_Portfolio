@@ -22,7 +22,7 @@ const navLinks = [
 
 // --- DESKTOP NAVIGATION COMPONENT ---
 const DesktopNav = ({ pathname, onBookNow }: { pathname: string, onBookNow: () => void }) => (
-  <nav className="hidden md:flex items-center gap-10">
+  <nav className="hidden md:flex items-center gap-10"   style={{viewTransitionName: 'navbar'}}>
     {navLinks.map((link) => (
       <Link
         key={link.href}

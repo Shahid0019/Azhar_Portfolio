@@ -23,29 +23,50 @@ export const Hero = () => {
   // 1. Load Images (Threshold: 65%, Min Time: 1.5s)
   useEffect(() => {
     let cancelled = false, loaded = 0;
-    const start = Date.now(), threshold = Math.max(1, Math.floor(FRAME_COUNT * 0.65));
+    const start = Date.now();
+    const threshold = Math.max(1, Math.floor(FRAME_COUNT * 0.65));
 
     setIsLoading(true);
     setLoadProgress(0);
 
-    imagesRef.current = Array.from({ length: FRAME_COUNT }, (_, i) => {
+    const finish = () => {
+      clearTimeout(fallback);
+      if (cancelled) return;
+      setReady(true);
+      setTimeout(() => !cancelled && setIsLoading(false), Math.max(400, 1500 - (Date.now() - start)));
+    };
+
+    // Safety net: if a single frame's load/error event never fires (stalled request,
+    // connection-limit starvation, etc.) the loader must not stay stuck forever.
+    const fallback = setTimeout(finish, 15000);
+
+    const images = Array.from({ length: FRAME_COUNT }, (_, i) => {
       const img = new Image();
       img.decoding = "async";
       if (i < threshold) (img as any).fetchPriority = "high";
 
       img.onload = img.onerror = () => {
         if (cancelled || i >= threshold) return;
-        setLoadProgress(Math.round((++loaded / threshold) * 100));
-        if (loaded === threshold) {
-          setReady(true);
-          setTimeout(() => !cancelled && setIsLoading(false), Math.max(400, 1500 - (Date.now() - start)));
-        }
+        loaded++;
+        setLoadProgress(Math.round((loaded / threshold) * 100));
+        if (loaded === threshold) finish();
       };
       img.src = framePath(i + 1);
       return img;
     });
 
-    return () => { cancelled = true; };
+    imagesRef.current = images;
+
+    return () => {
+      cancelled = true;
+      clearTimeout(fallback);
+      // Abort in-flight requests so a Strict Mode remount (or fast route re-entry)
+      // doesn't leave two full sets of high-priority frame fetches racing each other.
+      images.forEach((img) => {
+        img.onload = img.onerror = null;
+        img.src = "";
+      });
+    };
   }, [setIsLoading, setLoadProgress]);
 
   // 2. Initialize GSAP & Canvas
