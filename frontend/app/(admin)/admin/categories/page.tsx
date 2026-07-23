@@ -17,6 +17,14 @@ interface Category {
   thumbnailUrl?: string;
 }
 
+// Auto-generate a URL-friendly slug from the category name
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "");
+
 export default function CategoriesPage() {
   // 2. Apply the interface to your state
   const [categories, setCategories] = useState<Category[]>([]);
@@ -29,6 +37,9 @@ export default function CategoriesPage() {
     description: "",
     thumbnailUrl: "",
   });
+  // Tracks whether the user has manually edited the slug, so we stop
+  // auto-generating it from the name once they've customized it
+  const [slugEdited, setSlugEdited] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -48,6 +59,12 @@ export default function CategoriesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.thumbnailUrl.trim()) {
+      alert("Thumbnail is required");
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -74,6 +91,7 @@ export default function CategoriesPage() {
       
       // Reset form properly
       setFormData({ name: "", slug: "", description: "", thumbnailUrl: "" });
+      setSlugEdited(false);
       setEditingId(null);
       setShowForm(false);
       loadCategories();
@@ -92,6 +110,8 @@ export default function CategoriesPage() {
       description: category.description || "",
       thumbnailUrl: category.thumbnailUrl || "",
     });
+    // Existing category already has a slug - don't auto-overwrite it
+    setSlugEdited(true);
     setEditingId(category._id);
     setShowForm(true);
   };
@@ -137,6 +157,7 @@ export default function CategoriesPage() {
                       description: "",
                       thumbnailUrl: "",
                     });
+                    setSlugEdited(false);
                     setEditingId(null);
                     setShowForm(!showForm);
                   }}
@@ -166,33 +187,39 @@ export default function CategoriesPage() {
                       type="text"
                       placeholder="e.g., Music Videos"
                       value={formData.name}
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
+                      onChange={(e) => {
+                        const name = e.target.value;
+                        setFormData((prev) => ({
+                          ...prev,
+                          name,
+                          slug: slugEdited ? prev.slug : slugify(name),
+                        }));
+                      }}
                       required
                       className="bg-secondary/50 border-border text-foreground"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-light text-foreground/80 mb-2">
-                      URL Slug
+                      URL Slug (auto-generated)
                     </label>
                     <Input
                       type="text"
                       placeholder="music-videos"
                       value={formData.slug}
-                      onChange={(e) =>
-                        setFormData({ ...formData, slug: e.target.value })
-                      }
+                      onChange={(e) => {
+                        setSlugEdited(true);
+                        setFormData({ ...formData, slug: e.target.value });
+                      }}
                       required
                       className="bg-secondary/50 border-border text-foreground"
                     />
                   </div>
                 </div>
-                
+
                 <div className="mt-4">
                   <label className="block text-sm font-light text-foreground/80 mb-2">
-                    Thumbnail URL (Optional)
+                    Thumbnail URL
                   </label>
                   <Input
                     type="text"
@@ -201,6 +228,7 @@ export default function CategoriesPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, thumbnailUrl: e.target.value })
                     }
+                    required
                     className="bg-secondary/50 border-border text-foreground"
                   />
                   <div className="mt-3">

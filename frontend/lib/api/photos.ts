@@ -2,11 +2,10 @@ import { APIClient } from "./client";
 
 export interface Photo {
   _id?: string;
-  projectId: string;
-  url: string;
-  publicId?: string;
-  caption?: string;
-  order?: number;
+  name: string;
+  imageUrl: string;
+  createdAt?: string;
+  updatedAt?: string;
   [key: string]: any;
 }
 
@@ -38,7 +37,7 @@ export class PhotosAPI extends APIClient {
         config
       );
 
-      return response.data.photo;
+      return response.data.photos;
     } catch (error: any) {
       throw error.response?.data || error.message;
     }

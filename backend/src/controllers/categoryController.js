@@ -47,8 +47,8 @@ exports.createCategory = async (req, res) => {
   try {
     const { name, slug, description, thumbnailUrl, videoId } = req.body;
 
-    if (!name || !slug) {
-      return res.status(400).json({ message: 'Name and slug are required' });
+    if (!name || !slug || !thumbnailUrl) {
+      return res.status(400).json({ message: 'Name, slug and thumbnail are required' });
     }
 
     const existingCategory = await Category.findOne({ $or: [{ name }, { slug }] });

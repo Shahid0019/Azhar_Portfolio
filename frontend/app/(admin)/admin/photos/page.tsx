@@ -20,7 +20,6 @@ interface Photo {
   _id: string;
   name: string;
   imageUrl: string;
-  description?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -95,10 +94,7 @@ useEffect(() => {
   const query = search.toLowerCase();
 
   const filtered = photos.filter((photo) => {
-    return (
-      photo.name.toLowerCase().includes(query) ||
-      (photo.description || "").toLowerCase().includes(query)
-    );
+    return photo.name.toLowerCase().includes(query);
   });
 
   setFilteredPhotos(filtered);
@@ -119,10 +115,8 @@ useEffect(() => {
     setIsEditing(true);
 
     setInitialFormData({
-      name: photo.name,
       imageUrl: photo.imageUrl,
-      description: photo.description || '',
-      imageFile: null,
+      imageFiles: [],
     });
 
     setSelectedPhoto(photo);
@@ -134,24 +128,22 @@ useEffect(() => {
   // ───────────────────────────────────────────────────────────
   const handleSavePhoto = async (data: PhotoFormData) => {
     try {
-      if (!data.imageFile && !data.imageUrl?.trim()) {
-        alert('Please provide an image file or image URL.');
+      if (data.imageFiles.length === 0 && !data.imageUrl?.trim()) {
+        alert('Please provide at least one image file or an image URL.');
         return;
       }
 
       setSaving(true);
 
       const payload = new window.FormData();
-      payload.append('name', data.name);
-      payload.append('description', data.description || '');
-
-      if (data.imageFile) {
-        payload.append('image', data.imageFile);
-      } else {
-        payload.append('imageUrl', data.imageUrl);
-      }
 
       if (isEditing && selectedPhoto) {
+        if (data.imageFiles[0]) {
+          payload.append('image', data.imageFiles[0]);
+        } else {
+          payload.append('imageUrl', data.imageUrl);
+        }
+
         const updatedPhoto = await apiClient.photos.updatePhoto(
           selectedPhoto._id,
           payload
@@ -167,13 +159,19 @@ useEffect(() => {
 
         setSelectedPhoto(updatedPhoto);
       } else {
-        const createdPhoto = await apiClient.photos.createPhoto(
+        if (data.imageFiles.length > 0) {
+          data.imageFiles.forEach((file) => payload.append('images', file));
+        } else {
+          payload.append('imageUrl', data.imageUrl);
+        }
+
+        const createdPhotos = await apiClient.photos.createPhoto(
           payload
         );
 
-        setPhotos((prev) => [createdPhoto, ...prev]);
+        setPhotos((prev) => [...createdPhotos, ...prev]);
 
-        setSelectedPhoto(createdPhoto);
+        setSelectedPhoto(createdPhotos[0] || null);
       }
 
       setIsModalOpen(false);
@@ -254,7 +252,7 @@ useEffect(() => {
             onClick={handleAddPhoto}
             className="bg-foreground text-background px-4 py-2 rounded text-sm"
           >
-            ADD PHOTO
+            ADD PHOTOS
           </button>
         </div>
       </div>
@@ -305,10 +303,6 @@ useEffect(() => {
                           {photo.name}
                         </p>
 
-                        <p className="text-xs text-foreground/50 truncate mt-1">
-                          {photo.description || 'No description'}
-                        </p>
-
                         <p className="text-xs text-foreground/30 mt-1">
                           {formatDate(photo.createdAt)}
                         </p>
@@ -332,11 +326,6 @@ useEffect(() => {
                 <h2 className="text-2xl tracking-widest font-light mb-3">
                   {selectedPhoto.name}
                 </h2>
-
-                <p className="text-sm text-foreground/60 leading-relaxed">
-                  {selectedPhoto.description ||
-                    'No description available'}
-                </p>
 
                 <div className="mt-6 space-y-2 text-sm">
                   <p className="text-foreground/40">
