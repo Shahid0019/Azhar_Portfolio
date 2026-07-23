@@ -4,7 +4,7 @@ const router = express.Router();
 const upload = require("../middleware/upload");
 const photoController = require("../controllers/photosController");
 
-router.post("/", upload.single("image"), photoController.createPhoto);
+router.post("/", upload.array("images", 20), photoController.createPhoto);
 
 router.get("/", photoController.getAllPhotos);
 

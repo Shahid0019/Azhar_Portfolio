@@ -3,17 +3,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 export interface PhotoFormData {
-  name: string;
   imageUrl: string;
-  description: string;
-  imageFile?: File | null;
+  imageFiles: File[];
 }
 
 export const EMPTY_FORM: PhotoFormData = {
-  name: '',
   imageUrl: '',
-  description: '',
-  imageFile: null,
+  imageFiles: [],
 };
 
 export function PhotoThumbnail({
@@ -113,7 +109,7 @@ export function PhotoModal({
       <div className="w-full max-w-md rounded border border-border bg-background p-6">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg tracking-widest font-light">
-            {isEditing ? 'EDIT PHOTO' : 'ADD PHOTO'}
+            {isEditing ? 'EDIT PHOTO' : 'ADD PHOTOS'}
           </h2>
 
           <button
@@ -127,17 +123,28 @@ export function PhotoModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs mb-2 text-foreground/60 tracking-wider">
-              NAME
+              {isEditing ? 'IMAGE FILE' : 'IMAGE FILES'}
             </label>
 
             <input
-              type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              type="file"
+              accept="image/*"
+              multiple={!isEditing}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  imageFiles: e.target.files ? Array.from(e.target.files) : [],
+                })
+              }
               className="w-full border border-border bg-secondary/40 rounded px-3 py-2 text-sm outline-none"
-              placeholder="Photo name"
             />
+
+            {!isEditing && form.imageFiles.length > 0 && (
+              <p className="mt-2 text-xs text-foreground/50">
+                {form.imageFiles.length} image
+                {form.imageFiles.length > 1 ? 's' : ''} selected
+              </p>
+            )}
           </div>
 
           <div>
@@ -151,33 +158,6 @@ export function PhotoModal({
               onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
               className="w-full border border-border bg-secondary/40 rounded px-3 py-2 text-sm outline-none"
               placeholder="https://example.com/image.jpg"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs mb-2 text-foreground/60 tracking-wider">
-              IMAGE FILE
-            </label>
-
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setForm({ ...form, imageFile: e.target.files?.[0] ?? null })}
-              className="w-full border border-border bg-secondary/40 rounded px-3 py-2 text-sm outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs mb-2 text-foreground/60 tracking-wider">
-              DESCRIPTION
-            </label>
-
-            <textarea
-              rows={4}
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full border border-border bg-secondary/40 rounded px-3 py-2 text-sm outline-none resize-none"
-              placeholder="Optional description"
             />
           </div>
 

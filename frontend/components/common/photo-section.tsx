@@ -19,7 +19,6 @@ interface Photo {
   _id: string;
   name: string;
   imageUrl: string;
-  description?: string;
   createdAt?: string;
 }
 
