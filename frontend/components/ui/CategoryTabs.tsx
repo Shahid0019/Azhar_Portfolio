@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from 'next-view-transitions';
 import React from 'react';
 
 type Category = { _id: string; name: string; slug?: string };

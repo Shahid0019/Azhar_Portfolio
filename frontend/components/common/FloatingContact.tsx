@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
+import { Link } from 'next-view-transitions';
 
 export function FloatingContact() {
   const [isOpen, setIsOpen] = useState(false);

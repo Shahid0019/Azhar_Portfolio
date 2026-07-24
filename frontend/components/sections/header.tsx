@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { Link } from 'next-view-transitions';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
@@ -22,7 +22,9 @@ const navLinks = [
 
 // --- DESKTOP NAVIGATION COMPONENT ---
 const DesktopNav = ({ pathname, onBookNow }: { pathname: string, onBookNow: () => void }) => (
-  <nav className="hidden md:flex items-center gap-10"   style={{viewTransitionName: 'navbar'}}>
+  <nav className="hidden md:flex items-center gap-10"   
+  style={{viewTransitionName: 'navbar'}}
+  >
     {navLinks.map((link) => (
       <Link
         key={link.href}
