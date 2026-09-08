@@ -20,7 +20,7 @@ export const metadata = {
 
 export default function Home() {
   return (
-    <div className="bg-background text-foreground overflow-x-hidden">
+    <div className="bg-background text-foreground overflow-x-clip">
       <Hero />
       {/* <CinematicReveal /> */}
       <Showreel />

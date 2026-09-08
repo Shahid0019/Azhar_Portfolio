@@ -38,8 +38,8 @@ export function About() {
         opacity: 1,
         duration: 1.1,
         stagger: 0.08,
-        ease: "power4.out",
-        scrollTrigger: { trigger: sectionRef.current, start: "top 70%" }
+        ease: "power2.out",
+        scrollTrigger: { trigger: sectionRef.current, start: "top 80%" }
       }
     );
 
@@ -48,7 +48,7 @@ export function About() {
       { clipPath: 'inset(100% 0% 0% 0%)' },
       {
         clipPath: 'inset(0% 0% 0% 0%)',
-        duration: 1.3,
+        duration: 1,
         ease: 'power4.inOut',
         scrollTrigger: { trigger: sectionRef.current, start: "top 75%" }
       }
@@ -56,11 +56,11 @@ export function About() {
 
     // Parallax drift for the portrait as the page scrolls
     gsap.to(portraitRef.current, {
-      y: -60,
+      y: -30,
       ease: "none",
       scrollTrigger: {
         trigger: sectionRef.current,
-        start: "top bottom",
+        start: "top top",
         end: "bottom top",
         scrub: true
       }
