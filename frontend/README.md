@@ -268,3 +268,8 @@ vercel deploy
 ## Support
 
 For issues, check the error console in browser DevTools and backend server logs.
+
+
+
+Video converter//
+ffmpeg -i "public/videos/Azhar.mp4" -c:v libx264 -preset slow -crf 22 -r 60 -g 1 -keyint_min 1 -pix_fmt yuv420p -movflags +faststart -an "public/videos/Azhar_v2.mp4"

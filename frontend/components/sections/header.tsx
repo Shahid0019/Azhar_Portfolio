@@ -120,9 +120,9 @@ export function Header() {
 
   return (
     <>
-      <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 will-change-transform md:w-5xl mx-auto md:rounded-b-2xl mb-8 ${isScrolled ? 'bg-background/40 backdrop-blur-[2px] border-b border-foreground/10 py-2' : 'bg-transparent py-2'}`}>
+      <header ref={headerRef} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 will-change-transform md:w-[calc(100%-5rem)] md:max-w-5xl mx-auto md:rounded-b-2xl mb-8 ${isScrolled ? 'bg-background/40 backdrop-blur-[2px] border-b border-foreground/10 py-2' : 'bg-transparent py-2'}`}>
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <Link href="/" className="relative z-[60]"><Image src={logo} alt="Logo" width={40} height={40} priority /></Link>
+          <Link href="/" className="relative z-[60]"><Image src={logo} alt="Logo" width={40} height={40} className="h-10 w-10" priority /></Link>
           
           <DesktopNav pathname={pathname} onBookNow={() => setIsBookModalOpen(true)} />
 
