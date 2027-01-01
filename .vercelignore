@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+docs
+# Not used by any page (118 MB)
+public/frames
+public/videos/Azhar.mp4
